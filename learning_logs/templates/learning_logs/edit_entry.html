@@ -1,4 +1,6 @@
 {% extends 'learning_logs/base.html' %}
+
+{% block title %}edit entry{% endblock %}
 {% block content %}
     <p>
         <a href="{%url 'learning_logs:topic' topic.id %}">{{topic}}</a>
