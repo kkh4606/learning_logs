@@ -5,7 +5,7 @@ from django.contrib.auth.forms import UserCreationForm
 # Create your views here.
 def register(request):
     """Register a new user"""
-    if request.mehtod != 'POST':
+    if request.method != 'POST':
         # Display a blank registration form.
         form = UserCreationForm()
 
