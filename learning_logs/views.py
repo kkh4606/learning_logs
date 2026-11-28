@@ -4,6 +4,17 @@ from .forms import TopicForm, EntryForm
 from django.contrib.auth.decorators import login_required
 from django.http import Http404
 
+
+def _check_topic_owner(topic, user):
+    """Make sure the currently logged-in user own the topic that is being requested.
+       Raise Http404 if the user does not own the topic.
+    """
+    if topic.owner != user:
+        raise Http404
+
+
+
+
 # Create your views here.
 def index(request):
     """The home page for learning logs"""
@@ -25,9 +36,10 @@ def topic(request, topic_id):
     """Show a single topic."""
     topic = Topic.objects.get(id=topic_id)
 
+    print(topic.owner , request.user)
+
     # Make sure the topic belong to the current user.
-    if topic.owner != request.user:
-        raise Http404s
+    _check_topic_owner(topic, request.user)
 
     entries = topic.entry_set.order_by('-date_added')
     context = {'topic':topic, 'entries':entries}
@@ -64,6 +76,11 @@ def new_entry(request, topic_id):
 
     topic = Topic.objects.get(id=topic_id)
 
+    _check_topic_owner(topic, request.user)
+
+
+
+
     if request.method != 'POST':
         # No data submitted; create a blank form
         form = EntryForm()
@@ -91,8 +108,7 @@ def edit_entry(request, entry_id):
     entry = Entry.objects.get(id=entry_id)
     topic = entry.topic
 
-    if topic.owner != request.user:
-        raise Http404
+    _check_topic_owner(topic, request.user)
 
     if request.method != 'POST':
         # Initial request; pre-fill form with current entry.
